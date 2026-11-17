@@ -1,0 +1,182 @@
+
+import { useNavigate } from "react-router";
+
+const Navbar = () => {
+
+    const navigate = useNavigate();
+
+    // Check whether user is logged in
+    const isLoggedIn =
+        localStorage.getItem("cricketbuzzLoggedIn") === "true";
+
+
+    // Logout function
+    const handleLogout = () => {
+
+        // Remove login status
+        localStorage.removeItem("cricketbuzzLoggedIn");
+
+        // Remove current user information
+        localStorage.removeItem("cricketbuzzCurrentUser");
+
+        // Go back to Login page
+        navigate("/login");
+    };
+
+
+    return (
+
+        <nav className="bg-black shadow-sm border-b sticky top-0 z-50">
+
+            <div className="max-w-7xl mx-auto h-20 flex items-center justify-between px-8">
+
+
+                {/* Cricketbuzz Logo */}
+
+                <h1 className="group flex items-center gap-1.5 cursor-pointer select-none">
+
+                    <span className="text-3xl sm:text-4xl transition-transform duration-300 group-hover:-rotate-12">
+                        🏏
+                    </span>
+
+                    <span className="text-3xl sm:text-4xl font-black tracking-tighter bg-gradient-to-r from-emerald-500 via-green-500 to-cyan-500 bg-clip-text text-transparent">
+                        Cricket
+                    </span>
+
+                    <span className="text-3xl sm:text-4xl font-black tracking-tighter bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 bg-clip-text text-transparent drop-shadow-sm">
+                        buzz
+                    </span>
+
+                </h1>
+
+
+                {/* Navigation */}
+
+                <ul className="flex items-center gap-10 text-[17px] font-medium text-gray-700">
+
+
+                    {/* Home */}
+
+                    <li>
+
+                        <a
+                            href="/home"
+                            className="relative px-1 py-2 text-sm sm:text-base font-semibold text-orange-500 transition-colors duration-300 hover:text-emerald-500 after:absolute after:left-1/2 after:-bottom-1 after:h-[3px] after:w-0 after:-translate-x-1/2 after:rounded-full after:bg-gradient-to-r after:from-emerald-500 after:to-cyan-500 after:transition-all after:duration-300 hover:after:w-full"
+                        >
+                            Home
+                        </a>
+
+                    </li>
+
+
+                    {/* Matches */}
+
+                    <li>
+
+                        <a
+                            href="/match"
+                            className="relative px-1 py-2 text-sm sm:text-base font-semibold text-orange-500 transition-colors duration-300 hover:text-emerald-500 after:absolute after:left-1/2 after:-bottom-1 after:h-[3px] after:w-0 after:-translate-x-1/2 after:rounded-full after:bg-gradient-to-r after:from-emerald-500 after:to-cyan-500 after:transition-all after:duration-300 hover:after:w-full"
+                        >
+                            Matches
+                        </a>
+
+                    </li>
+
+
+                    {/* News */}
+
+                    <li>
+
+                        <a
+                            href="/news"
+                            className="relative px-1 py-2 text-sm sm:text-base font-semibold text-orange-500 transition-colors duration-300 hover:text-emerald-500 after:absolute after:left-1/2 after:-bottom-1 after:h-[3px] after:w-0 after:-translate-x-1/2 after:rounded-full after:bg-gradient-to-r after:from-emerald-500 after:to-cyan-500 after:transition-all after:duration-300 hover:after:w-full"
+                        >
+                            News
+                        </a>
+
+                    </li>
+
+
+                    {/* Teams */}
+
+                    <li>
+
+                        <a
+                            href="/teams"
+                            className="relative px-1 py-2 text-sm sm:text-base font-semibold text-orange-500 transition-colors duration-300 hover:text-emerald-500 after:absolute after:left-1/2 after:-bottom-1 after:h-[3px] after:w-0 after:-translate-x-1/2 after:rounded-full after:bg-gradient-to-r after:from-emerald-500 after:to-cyan-500 after:transition-all after:duration-300 hover:after:w-full"
+                        >
+                            Teams
+                        </a>
+
+                    </li>
+
+
+
+
+                    {/* Tickets */}
+
+                    <li>
+
+                        <a
+                            href="/tickets"
+                            className="relative px-1 py-2 text-sm sm:text-base font-semibold text-orange-500 transition-colors duration-300 hover:text-emerald-500 after:absolute after:left-1/2 after:-bottom-1 after:h-[3px] after:w-0 after:-translate-x-1/2 after:rounded-full after:bg-gradient-to-r after:from-emerald-500 after:to-cyan-500 after:transition-all after:duration-300 hover:after:w-full"
+                        >
+                            Tickets
+                        </a>
+
+                    </li>
+
+                </ul>
+
+
+                {/* Login / Register OR Logout */}
+
+                <div className="flex items-center gap-4">
+
+
+                    {isLoggedIn ? (
+
+                        /* Logout */
+
+                        <button
+                            onClick={handleLogout}
+                            className="px-6 py-2.5 rounded-full border-2 border-red-500 text-red-500 font-semibold hover:bg-red-500 hover:text-white transition-all duration-300"
+                        >
+                            Logout
+                        </button>
+
+                    ) : (
+
+                        /* Login + Register */
+
+                        <>
+
+                            <a
+                                href="/login"
+                                className="px-6 py-2.5 rounded-full border-2 border-orange-500 text-orange-500 font-semibold hover:bg-orange-500 hover:text-white transition-all duration-300"
+                            >
+                                Login
+                            </a>
+
+                            <a
+                                href="/registration"
+                                className="px-6 py-2.5 rounded-full border-2 border-orange-500 text-orange-500 font-semibold hover:bg-orange-500 hover:text-white transition-all duration-300"
+                            >
+                                Register
+                            </a>
+
+                        </>
+
+                    )}
+
+                </div>
+
+            </div>
+
+        </nav>
+
+    );
+};
+
+export default Navbar;
+
