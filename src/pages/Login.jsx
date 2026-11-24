@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
@@ -13,17 +12,19 @@ const Login = () => {
 
     const newErrors = {};
 
-    if (!email.trim()) {
+    const cleanEmail = email.trim();
+
+    if (!cleanEmail) {
 
       newErrors.email = "Email is required.";
 
-    } else if (!email.includes("@") || !email.includes(".")) {
+    } else if (!/^\S+@\S+\.\S+$/.test(cleanEmail)) {
 
       newErrors.email = "Please enter a valid email.";
 
     }
 
-    if (!password.trim()) {
+    if (!password) {
 
       newErrors.password = "Password is required.";
 
@@ -37,7 +38,7 @@ const Login = () => {
 
     e.preventDefault();
 
-    const email = e.target.email.value;
+    const email = e.target.email.value.trim().toLowerCase();
     const password = e.target.password.value;
 
     const foundErrors = validate(email, password);
@@ -45,6 +46,7 @@ const Login = () => {
     setErrors(foundErrors);
 
     if (Object.keys(foundErrors).length > 0) {
+      setStatus("idle");
       return;
     }
 
@@ -52,73 +54,47 @@ const Login = () => {
 
     setTimeout(() => {
 
-      // Get registered user
       const savedUser = localStorage.getItem("cricketbuzzUser");
 
-      // No account exists
       if (!savedUser) {
-
         setStatus("error");
-
-        setErrors({
-          email: "No account found. Please register first."
-        });
-
+        setErrors({ email: "No account found. Please register first." });
         return;
       }
 
+      let user;
 
-      // Convert saved JSON into JavaScript object
-      const user = JSON.parse(savedUser);
+      try {
+        user = JSON.parse(savedUser);
+      } catch {
+        localStorage.removeItem("cricketbuzzUser");
+        setStatus("error");
+        setErrors({ email: "Saved account data is invalid. Please register again." });
+        return;
+      }
 
-
-      // Check email and password
       if (
-        email === user.email &&
-        password === user.password
+        typeof user.email === "string" &&
+        user.email.trim().toLowerCase() === email &&
+        user.password === password
       ) {
-
-        console.log("Login successful");
-
-        // Store login status
-        localStorage.setItem(
-          "cricketbuzzLoggedIn",
-          "true"
-        );
-
-        // Save current logged-in user
+        localStorage.setItem("cricketbuzzLoggedIn", "true");
         localStorage.setItem(
           "cricketbuzzCurrentUser",
-          JSON.stringify({
-            name: user.name,
-            email: user.email
-          })
+          JSON.stringify({ name: user.name, email: user.email })
         );
 
         setStatus("success");
-
+        setErrors({});
         e.target.reset();
 
-
-        // Go to Home page
-        setTimeout(() => {
-
-          navigate("/home");
-
-        }, 1000);
-
+        setTimeout(() => navigate("/dashboard"), 800);
       } else {
-
-        // Wrong email or password
         setStatus("error");
-
-        setErrors({
-          email: "Email or password is incorrect."
-        });
-
+        setErrors({ email: "Email or password is incorrect." });
       }
 
-    }, 1200);
+    }, 800);
   };
 
 
@@ -250,6 +226,7 @@ const Login = () => {
                 type="email"
                 name="email"
                 placeholder="example@gmail.com"
+                onChange={() => { setErrors((current) => ({ ...current, email: undefined })); setStatus("idle"); }}
                 className={`w-full rounded-xl border bg-slate-50 px-4 py-3.5 text-slate-800 outline-none transition duration-300 placeholder:text-slate-400 ${
                   errors.email
                     ? "border-red-500 focus:ring-2 focus:ring-red-100"
@@ -280,6 +257,7 @@ const Login = () => {
                 type="password"
                 name="password"
                 placeholder="Enter your password"
+                onChange={() => { setErrors((current) => ({ ...current, password: undefined })); setStatus("idle"); }}
                 className={`w-full rounded-xl border bg-slate-50 px-4 py-3.5 text-slate-800 outline-none transition duration-300 placeholder:text-slate-400 ${
                   errors.password
                     ? "border-red-500 focus:ring-2 focus:ring-red-100"

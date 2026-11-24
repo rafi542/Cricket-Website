@@ -17,13 +17,15 @@ const Register = () => {
       newErrors.name = "Please enter your full name.";
     }
 
-    if (!email.trim()) {
+    const cleanEmail = email.trim();
+
+    if (!cleanEmail) {
       newErrors.email = "Email is required.";
-    } else if (!email.includes("@") || !email.includes(".")) {
+    } else if (!/^\S+@\S+\.\S+$/.test(cleanEmail)) {
       newErrors.email = "Please enter a valid email.";
     }
 
-    if (!password.trim()) {
+    if (!password) {
       newErrors.password = "Password is required.";
     } else if (password.length < 6) {
       newErrors.password = "Password must be at least 6 characters.";
@@ -36,8 +38,8 @@ const Register = () => {
 
     e.preventDefault();
 
-    const name = e.target.name.value;
-    const email = e.target.email.value;
+    const name = e.target.name.value.trim();
+    const email = e.target.email.value.trim().toLowerCase();
     const password = e.target.password.value;
 
     const foundErrors = validate(name, email, password);
@@ -45,6 +47,7 @@ const Register = () => {
     setErrors(foundErrors);
 
     if (Object.keys(foundErrors).length > 0) {
+      setStatus("idle");
       return;
     }
 
@@ -52,50 +55,42 @@ const Register = () => {
 
     setTimeout(() => {
 
-      // Check if an account already exists
       const existingUser = localStorage.getItem("cricketbuzzUser");
 
       if (existingUser) {
+        try {
+          const user = JSON.parse(existingUser);
 
-        const user = JSON.parse(existingUser);
-
-        if (user.email === email) {
-
-          setStatus("error");
-
-          setErrors({
-            email: "An account with this email already exists."
-          });
-
-          return;
+          if (
+            typeof user.email === "string" &&
+            user.email.trim().toLowerCase() === email
+          ) {
+            setStatus("error");
+            setErrors({ email: "An account with this email already exists." });
+            return;
+          }
+        } catch {
+          localStorage.removeItem("cricketbuzzUser");
         }
       }
 
-      // Create new user
-      const user = {
-        name: name,
-        email: email,
-        password: password
-      };
+      const user = { name, email, password };
 
-      // Save user information
-      localStorage.setItem(
-        "cricketbuzzUser",
-        JSON.stringify(user)
-      );
-
-      console.log("Registration successful:", user);
+      try {
+        localStorage.setItem("cricketbuzzUser", JSON.stringify(user));
+      } catch {
+        setStatus("error");
+        setErrors({ email: "Your browser blocked account storage. Please enable local storage." });
+        return;
+      }
 
       setStatus("success");
-
+      setErrors({});
       e.target.reset();
 
-      // Go to login page after registration
-      setTimeout(() => {
-        navigate("/login");
-      }, 1200);
+      setTimeout(() => navigate("/login"), 800);
 
-    }, 1200);
+    }, 800);
   };
 
   return (
@@ -225,6 +220,7 @@ const Register = () => {
                 type="text"
                 name="name"
                 placeholder="Enter your full name"
+                onChange={() => { setErrors((current) => ({ ...current, name: undefined })); setStatus("idle"); }}
                 className={`w-full rounded-xl border bg-slate-50 px-4 py-3.5 text-slate-800 outline-none transition duration-300 placeholder:text-slate-400 ${
                   errors.name
                     ? "border-red-500 focus:ring-2 focus:ring-red-100"
@@ -255,6 +251,7 @@ const Register = () => {
                 type="email"
                 name="email"
                 placeholder="example@gmail.com"
+                onChange={() => { setErrors((current) => ({ ...current, email: undefined })); setStatus("idle"); }}
                 className={`w-full rounded-xl border bg-slate-50 px-4 py-3.5 text-slate-800 outline-none transition duration-300 placeholder:text-slate-400 ${
                   errors.email
                     ? "border-red-500 focus:ring-2 focus:ring-red-100"
@@ -285,6 +282,7 @@ const Register = () => {
                 type="password"
                 name="password"
                 placeholder="At least 6 characters"
+                onChange={() => { setErrors((current) => ({ ...current, password: undefined })); setStatus("idle"); }}
                 className={`w-full rounded-xl border bg-slate-50 px-4 py-3.5 text-slate-800 outline-none transition duration-300 placeholder:text-slate-400 ${
                   errors.password
                     ? "border-red-500 focus:ring-2 focus:ring-red-100"
