@@ -1,13 +1,31 @@
-
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 
 const Navbar = () => {
 
     const navigate = useNavigate();
 
+    const [currentUser, setCurrentUser] = useState(null);
+
     // Check whether user is logged in
     const isLoggedIn =
         localStorage.getItem("cricketbuzzLoggedIn") === "true";
+
+
+    useEffect(() => {
+        const savedUser = localStorage.getItem("cricketbuzzCurrentUser");
+
+        if (savedUser) {
+            try {
+                setCurrentUser(JSON.parse(savedUser));
+            } catch {
+                setCurrentUser(null);
+            }
+        }
+    }, [isLoggedIn]);
+
+
+    const firstName = currentUser?.name?.trim().split(" ")[0] || "User";
 
 
     // Logout function
@@ -136,14 +154,35 @@ const Navbar = () => {
 
                     {isLoggedIn ? (
 
-                        /* Logout */
+                        /* User Menu */
 
-                        <button
-                            onClick={handleLogout}
-                            className="px-6 py-2.5 rounded-full border-2 border-red-500 text-red-500 font-semibold hover:bg-red-500 hover:text-white transition-all duration-300"
-                        >
-                            Logout
-                        </button>
+                        <div className="relative group">
+
+                            {/* User button */}
+                            <button className="flex items-center gap-2 px-4 py-2 rounded-full bg-gray-800 text-white font-semibold transition-all duration-300 hover:bg-gray-700">
+                                <span>{firstName}</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 10l5 5 5-5H7z" />
+                                </svg>
+                            </button>
+
+                            {/* Dropdown menu */}
+                            <div className="absolute right-0 z-10 hidden w-48 mt-2 bg-white rounded-md shadow-lg group-hover:block">
+                                <a
+                                    href="/dashboard"
+                                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                                >
+                                    Dashboard
+                                </a>
+
+                                <button
+                                    onClick={handleLogout}
+                                    className="w-full text-left block px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                                >
+                                    Logout
+                                </button>
+                            </div>
+                        </div>
 
                     ) : (
 

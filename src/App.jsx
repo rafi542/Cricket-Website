@@ -7,6 +7,7 @@ import Teams from "./pages/Teams";
 import Tickets from "./pages/Tickets";
 import Login from "./pages/Login";
 import Register from "./pages/Registration";
+import Dashboard from "./pages/Dashboard";
 const Router = createBrowserRouter([
 {
     path: "/",
@@ -26,7 +27,7 @@ const Router = createBrowserRouter([
 
 {
   path:'/',
-  Component: Root,
+  element: <Root />,
   children:[
 
      {
@@ -48,6 +49,10 @@ const Router = createBrowserRouter([
      {
       path: "/tickets",
       element: <Tickets/>
+     },
+     {
+      path: "/dashboard",
+      element: <Dashboard/>
      },
    
   ]
