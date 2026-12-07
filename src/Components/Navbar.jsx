@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+import { signOut } from "firebase/auth";
+import { auth } from "../firebase";
 
 const Navbar = () => {
 
     const navigate = useNavigate();
 
     const [currentUser, setCurrentUser] = useState(null);
+    const [logoutError, setLogoutError] = useState("");
 
     // Check whether user is logged in
     const isLoggedIn =
@@ -29,16 +32,20 @@ const Navbar = () => {
 
 
     // Logout function
-    const handleLogout = () => {
+    const handleLogout = async () => {
 
-        // Remove login status
-        localStorage.removeItem("cricketbuzzLoggedIn");
+        try {
+            if (auth) {
+                await signOut(auth);
+            }
 
-        // Remove current user information
-        localStorage.removeItem("cricketbuzzCurrentUser");
+            localStorage.removeItem("cricketbuzzLoggedIn");
+            localStorage.removeItem("cricketbuzzCurrentUser");
+            navigate("/login");
+        } catch {
+            setLogoutError("Unable to log out. Please try again.");
+        }
 
-        // Go back to Login page
-        navigate("/login");
     };
 
 
@@ -182,6 +189,11 @@ const Navbar = () => {
                                     Logout
                                 </button>
                             </div>
+                            {logoutError && (
+                                <p role="alert" className="absolute right-0 mt-2 w-56 rounded-md bg-red-50 px-3 py-2 text-sm text-red-600">
+                                    {logoutError}
+                                </p>
+                            )}
                         </div>
 
                     ) : (

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth, getFirebaseAuthErrorMessage } from "../firebase";
 
 const Login = () => {
 
@@ -34,7 +36,7 @@ const Login = () => {
   };
 
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
 
     e.preventDefault();
 
@@ -52,49 +54,26 @@ const Login = () => {
 
     setStatus("sending");
 
-    setTimeout(() => {
+    try {
+      const { user } = await signInWithEmailAndPassword(auth, email, password);
+      const currentUser = {
+        name: user.displayName || "",
+        email: user.email || email,
+      };
 
-      const savedUser = localStorage.getItem("cricketbuzzUser");
+      localStorage.setItem("cricketbuzzLoggedIn", "true");
+      localStorage.setItem("cricketbuzzCurrentUser", JSON.stringify(currentUser));
 
-      if (!savedUser) {
-        setStatus("error");
-        setErrors({ email: "No account found. Please register first." });
-        return;
-      }
-
-      let user;
-
-      try {
-        user = JSON.parse(savedUser);
-      } catch {
-        localStorage.removeItem("cricketbuzzUser");
-        setStatus("error");
-        setErrors({ email: "Saved account data is invalid. Please register again." });
-        return;
-      }
-
-      if (
-        typeof user.email === "string" &&
-        user.email.trim().toLowerCase() === email &&
-        user.password === password
-      ) {
-        localStorage.setItem("cricketbuzzLoggedIn", "true");
-        localStorage.setItem(
-          "cricketbuzzCurrentUser",
-          JSON.stringify({ name: user.name, email: user.email })
-        );
-
-        setStatus("success");
-        setErrors({});
-        e.target.reset();
-
-        setTimeout(() => navigate("/dashboard"), 800);
-      } else {
-        setStatus("error");
-        setErrors({ email: "Email or password is incorrect." });
-      }
-
-    }, 800);
+      setStatus("success");
+      setErrors({});
+      e.target.reset();
+      setTimeout(() => navigate("/dashboard"), 800);
+    } catch (error) {
+      setStatus("error");
+      setErrors({
+        email: getFirebaseAuthErrorMessage(error, "Unable to log in. Please try again."),
+      });
+    }
   };
 
 
