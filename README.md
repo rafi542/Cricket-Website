@@ -1,5 +1,18 @@
 # React + Vite
 
+## Firebase Authentication
+
+Login and registration use Firebase Authentication with email and password.
+
+1. Create a Firebase project and register a web app.
+2. In Firebase Console, enable **Authentication > Sign-in method > Email/Password**.
+3. Copy `.env.example` to `.env` and fill in the web app configuration values from **Project settings > Your apps**.
+4. Restart the Vite development server after editing `.env`.
+
+The Firebase web configuration is public client configuration; do not put service-account credentials in this file.
+
+If Firebase settings are missing, the login and registration forms show a configuration message instead of attempting authentication.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

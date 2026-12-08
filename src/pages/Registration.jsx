@@ -1,6 +1,8 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { createUserWithEmailAndPassword, signOut, updateProfile } from "firebase/auth";
+import { auth, getFirebaseAuthErrorMessage } from "../firebase";
 
 const Register = () => {
 
@@ -34,7 +36,7 @@ const Register = () => {
     return newErrors;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
 
     e.preventDefault();
 
@@ -53,44 +55,21 @@ const Register = () => {
 
     setStatus("loading");
 
-    setTimeout(() => {
-
-      const existingUser = localStorage.getItem("cricketbuzzUser");
-
-      if (existingUser) {
-        try {
-          const user = JSON.parse(existingUser);
-
-          if (
-            typeof user.email === "string" &&
-            user.email.trim().toLowerCase() === email
-          ) {
-            setStatus("error");
-            setErrors({ email: "An account with this email already exists." });
-            return;
-          }
-        } catch {
-          localStorage.removeItem("cricketbuzzUser");
-        }
-      }
-
-      const user = { name, email, password };
-
-      try {
-        localStorage.setItem("cricketbuzzUser", JSON.stringify(user));
-      } catch {
-        setStatus("error");
-        setErrors({ email: "Your browser blocked account storage. Please enable local storage." });
-        return;
-      }
+    try {
+      const { user } = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(user, { displayName: name });
+      await signOut(auth);
 
       setStatus("success");
       setErrors({});
       e.target.reset();
-
       setTimeout(() => navigate("/login"), 800);
-
-    }, 800);
+    } catch (error) {
+      setStatus("error");
+      setErrors({
+        email: getFirebaseAuthErrorMessage(error, "Unable to create your account. Please try again."),
+      });
+    }
   };
 
   return (
